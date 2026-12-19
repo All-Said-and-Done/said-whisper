@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "said-whisper"
+version = "0.1.0"
+description = "Make Whisper transcripts more complete and more accurate: whole-file language detection, skipped-speech recovery, seam-echo cleanup. Dialect-aware recognition planned."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "All Said and Done LLC" }]
+requires-python = ">=3.10"
+dependencies = ["numpy", "faster-whisper>=1.2"]
+keywords = ["whisper", "faster-whisper", "speech-to-text", "asr", "captions", "language-identification", "dialects"]
+
+[project.urls]
+Homepage = "https://allsaidanddone.org"
+Source = "https://github.com/All-Said-and-Done/said-whisper"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
