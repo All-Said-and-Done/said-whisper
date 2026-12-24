@@ -23,6 +23,21 @@ On 24 public-domain NASA recordings (about 3 minutes each, about 9,800 words) wi
 
 The settings were chosen on these same recordings, so expect a smaller gain on new audio until it is confirmed elsewhere. Reproduce with the benchmark in the All Said and Done captioning repository.
 
+## Live captions
+
+```python
+from faster_whisper import WhisperModel
+from said_whisper.live import LiveCaptioner
+
+cap = LiveCaptioner(WhisperModel("large-v3", device="cuda"))
+for chunk in audio_chunks():          # 16 kHz mono float32
+    for w in cap.feed(chunk):         # words two passes agree on, ready to show
+        print(w.text, end=" ", flush=True)
+cap.finish()
+```
+
+Streaming windows add two kinds of errors plain Whisper doesn't make offline: words repeated where one window meets the next ("nutshell shell", "in the in the"), and lines invented over silence ("Thank you.", "Subtitles by the Amara.org community"). `drop_echo` and `is_invented` remove them and keep real repeats ("Good morning. Good morning."). On 16 NASA recordings replayed live (1 s steps), word accuracy 96.26% → 96.40% and extra words 129 → 123, at a median delay of about 2 s.
+
 ## Planned: dialect-aware recognition
 
 The goal is accuracy on dialects, not a long list of languages. See [ROADMAP.md](ROADMAP.md).
