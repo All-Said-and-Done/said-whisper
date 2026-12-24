@@ -90,13 +90,14 @@ class LiveCaptioner:
         return self.buffer_start + len(self.audio) / RATE
 
     def feed(self, chunk: np.ndarray) -> list[TimedWord]:
-        """Add audio; run a pass for every `step` seconds now available. Returns newly shown words."""
+        """Add audio; once at least `step` seconds are new, run one pass over everything heard so far.
+        A slow pass doesn't build a backlog: the next pass simply reads up to the newest audio (as in the
+        benchmark replay, where a slow pass delays the next one). Returns newly shown words."""
         self.audio = np.concatenate([self.audio, np.asarray(chunk, dtype=np.float32)])
-        out: list[TimedWord] = []
-        while self.now - self.read_until >= self.step:
-            self.read_until = min(self.read_until + self.step, self.now)
-            out += self._pass(final=False)
-        return out
+        if self.now - self.read_until < self.step:
+            return []
+        self.read_until = self.now
+        return self._pass(final=False)
 
     def finish(self) -> list[TimedWord]:
         """End of stream: show everything the last pass heard."""
